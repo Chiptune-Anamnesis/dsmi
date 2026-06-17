@@ -17,10 +17,10 @@ include $(DEVKITARM)/ds_rules
 #---------------------------------------------------------------------------------
 TARGET		:=	dsmi
 BUILD		:=	build
-SOURCES		:=	source dserial/source
+SOURCES		:=	source dserial/source mds/source
 DATA		:=	data
-INCLUDES	:=	include dserial/include
-DEFINES		:=	-DDSMI_SUPPORT_DSERIAL -DDSMI_SUPPORT_WIFI
+INCLUDES	:=	include dserial/include mds/include
+DEFINES		:=	-DDSMI_SUPPORT_DSERIAL -DDSMI_SUPPORT_WIFI -DDSMI_SUPPORT_MDS
 
 #---------------------------------------------------------------------------------
 # options for code generation

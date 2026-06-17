@@ -42,7 +42,8 @@ typedef enum {
     DSMI_NONE = 0,
     DSMI_SERIAL,
     DSMI_WIFI,
-    DSMI_USB
+    DSMI_USB,
+    DSMI_MDS    // HobbyChop/mDS Slot-2 MIDI cartridge
 } dsmi_type_t;
 
 #ifdef __cplusplus
@@ -66,6 +67,7 @@ extern void dsmi_disconnect(void);
 extern int dsmi_connect_dserial(void);
 extern int dsmi_connect_wifi(void);
 extern int dsmi_connect_usb(void);
+extern int dsmi_connect_mds(void);
 
 // Periodically run a DSMIDI task outside of an interrupt handler.
 // Returns 1 if task is necessary; 0 otherwise (so you can idle).
@@ -122,6 +124,9 @@ extern int dsmi_read_wifi(u8* message, u8* data1, u8* data2);
 
 // Force receiving over USB
 extern int dsmi_read_usb(u8* message, u8* data1, u8* data2);
+
+// Force receiving over the mDS Slot-2 cartridge
+extern int dsmi_read_mds(u8* message, u8* data1, u8* data2);
 
 // ------------ OSC READ-------- //
 //Returns 1 if message was received, 0 otherwise

@@ -18,6 +18,10 @@
 #include "tusb.h"
 #endif
 
+#ifdef DSMI_SUPPORT_MDS
+#include "mds.h"
+#endif
+
 #define PC_PORT		9000
 #define DS_PORT		9001
 #define DS_SENDER_PORT	9002
@@ -38,6 +42,9 @@ bool wifi_enabled = false;
 #endif
 #ifdef DSMI_SUPPORT_USB
 bool usb_enabled = false;
+#endif
+#ifdef DSMI_SUPPORT_MDS
+bool mds_enabled = false;
 #endif
 
 extern void wifiValue32Handler(u32 value, void* data);
@@ -60,6 +67,14 @@ void dsmi_uart_recv(char * data, unsigned int size)
 // Returns 1 if connected, and 0 if failed.
 int dsmi_connect(void)
 {
+#ifdef DSMI_SUPPORT_MDS
+	// Try the Slot-2 mDS cartridge first: it's a local device, the probe is a
+	// harmless SRAM read, and if a cart is inserted it's almost certainly the
+	// intended interface (no network round-trip like WiFi).
+	if(dsmi_connect_mds()) {
+		return 1;
+	}
+#endif
 #ifdef DSMI_SUPPORT_DSERIAL
 	if(dsmi_connect_dserial()) {
 		return 1;
@@ -267,6 +282,20 @@ void dsmi_disconnect_usb(void)
 }
 #endif
 
+#ifdef DSMI_SUPPORT_MDS
+int dsmi_connect_mds(void)
+{
+	// Probe (and re-sync the read cursor) every time so a reconnect doesn't
+	// replay stale ring entries.
+	if(!mds_probe())
+		return 0;
+
+	default_interface = DSMI_MDS;
+	mds_enabled = true;
+	return 1;
+}
+#endif
+
 void dsmi_disconnect(void)
 {
 #ifdef DSMI_SUPPORT_WIFI
@@ -274,6 +303,9 @@ void dsmi_disconnect(void)
 #endif
 #ifdef DSMI_SUPPORT_USB
 	dsmi_disconnect_usb();
+#endif
+#ifdef DSMI_SUPPORT_MDS
+	mds_enabled = false;
 #endif
 	default_interface = DSMI_NONE;
 }
@@ -394,6 +426,10 @@ int dsmi_read(u8* message, u8* data1, u8* data2)
 	if(default_interface == DSMI_USB)
 		return dsmi_read_usb(message, data1, data2);
 #endif
+#ifdef DSMI_SUPPORT_MDS
+	if(default_interface == DSMI_MDS)
+		return dsmi_read_mds(message, data1, data2);
+#endif
 	return 0;
 }
 
@@ -437,6 +473,15 @@ int dsmi_read_usb(u8* message, u8* data1, u8* data2)
 	*data2 = recbuf[3];
 
 	return 1;
+}
+#endif
+
+#ifdef DSMI_SUPPORT_MDS
+// Force receiving over the mDS Slot-2 cartridge. Returns one queued MIDI event
+// per call (call repeatedly to drain the ring), 0 when empty. See mds.c.
+int dsmi_read_mds(u8* message, u8* data1, u8* data2)
+{
+	return mds_read(message, data1, data2);
 }
 #endif
 

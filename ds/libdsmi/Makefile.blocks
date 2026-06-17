@@ -16,15 +16,15 @@ USB_ENABLED	:= 1
 # Source code paths
 # -----------------
 
-SOURCEDIRS	:= source dserial/source
-INCLUDEDIRS	:= include source dserial/include
+SOURCEDIRS	:= source dserial/source mds/source
+INCLUDEDIRS	:= include source dserial/include mds/include
 GFXDIRS		:=
 BINDIRS		:= data
 
 # Defines passed to all files
 # ---------------------------
 
-DEFINES		:=	-DDSMI_SUPPORT_DSERIAL -DDSMI_SUPPORT_USB -DDSMI_SUPPORT_WIFI
+DEFINES		:=	-DDSMI_SUPPORT_DSERIAL -DDSMI_SUPPORT_USB -DDSMI_SUPPORT_WIFI -DDSMI_SUPPORT_MDS
 
 # Libraries
 # ---------
